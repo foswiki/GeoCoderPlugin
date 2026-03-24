@@ -1,0 +1,4 @@
+Geo::Coder::OSM,>=0,cpan,Required
+Data::Dump,>=0,cpan,Required
+Foswiki::Contrib::CacheContrib,>=3.00,perl,Required
+Foswiki::Contrib::JsonRpcContrib,>=2.00,perl,Required

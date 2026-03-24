@@ -1,0 +1,165 @@
+%META:TOPICINFO{author="ProjectContributor" comment="reprev" date="1721231189" format="1.1" version="1"}%
+---+!! %TOPIC%
+%FORMFIELD{"Description"}%
+
+%TOC%
+
+---++ Description
+
+%IMAGE{"OpenStreetmapLogo.png" type="simple" align="right"}%
+
+This plugin geocodes addresses with the [[https://nominatim.org/][OpenStreetMap Nominatim API]]. Given an arbitrary textual query of a location
+the service returns geo location information - the geocode - for that search string. Multiple results are returned
+when the query is ambiguous. The plugin lets you access the information in two ways:
+
+   * using the =%GEO= macro
+   * using the =geoCode()= JSON-RPC handler
+
+---++ Attribution and Fair Use
+
+Note that <nop>OpenStreetMap data is provided under the [[https://www.openstreetmap.org/copyright][ODbL]] license which requires to share alike (although small extractions are likely to be covered by fair usage / fair dealing).
+
+---++ Examples
+
+Let's have a look at the raw JSON response from the Nominatim API:
+
+<verbatim>
+%GEO{"Los Angeles" raw="on"}%
+</verbatim>
+
+returns (if installed):
+
+<verbatim>
+[
+  {
+    address => {
+      "city"           => "City of Westminster",
+      "country"        => "United Kingdom",
+      "country_code"   => "gb",
+      "ISO3166-2-lvl4" => "GB-ENG",
+      "ISO3166-2-lvl8" => "GB-WSM",
+      "postcode"       => "SW1P 3JX",
+      "quarter"        => "Westminster",
+      "state"          => "England",
+      "state_district" => "Greater London",
+      "suburb"         => "Millbank",
+    },
+    addresstype => "quarter",
+    boundingbox => [51.4904439, 51.5104439, -0.1365398, -0.1165398],
+    class => "place",
+    display_name => "Westminster, Millbank, City of Westminster, Greater London, England, SW1P 3JX, United Kingdom",
+    importance => 0.563268762896665,
+    lat => 51.5004439,
+    licence => "Data \xA9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    lon => -0.1265398,
+    name => "Westminster",
+    osm_id => 7646215719,
+    osm_type => "node",
+    place_id => 243762493,
+    place_rank => 20,
+    type => "quarter",
+  },
+  {
+    address => {
+      "city"           => "City of Westminster",
+      "country"        => "United Kingdom",
+      "country_code"   => "gb",
+      "ISO3166-2-lvl4" => "GB-ENG",
+      "ISO3166-2-lvl8" => "GB-WSM",
+      "postcode"       => "SW1A 2LW",
+      "quarter"        => "Westminster",
+      "railway"        => "Westminster",
+      "road"           => "Bridge Street",
+      "state"          => "England",
+      "state_district" => "Greater London",
+      "suburb"         => "Millbank",
+    },
+    addresstype => "railway",
+    boundingbox => [51.4963562, 51.5063562, -0.1299302, -0.1199302],
+    class => "railway",
+    display_name => "Westminster, Bridge Street, Westminster, Millbank, City of Westminster, Greater London, England, SW1A 2LW, United Kingdom",
+    importance => 0.479157114266616,
+    lat => 51.5013562,
+    licence => "Data \xA9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    lon => -0.1249302,
+    name => "Westminster",
+    osm_id => 25534427,
+    osm_type => "node",
+    place_id => 244684408,
+    place_rank => 30,
+    type => "station",
+  },
+]
+</verbatim>
+
+Note that it returns two different address types, a "quarter" and a "railway". There are a lot of different address types such
+as "city", "road", "shop", "highway", "amenity" etc.
+
+The output can be formatted using =header=, =format=, =separator= and =footer= parameters as in the following example:
+
+<verbatim>
+%GEOCODE{
+   "Los Angeles" 
+   header="| *Name* | *Type* | *Latitude* | *Longitude* | $n"
+   format="| $display_name | $addresstype | $lat | $lon | $n"
+}%
+</verbatim>
+
+result (if installed)
+
+| *Name* | *Type* | *Latitude* | *Longitude* |
+| Los Angeles, Los Angeles County, California, United States | city | 34.0536909 | -118.242766 |
+| Los Angeles County, California, United States | county | 34.3155072 | -118.209681 |
+| Los Angeles, Distrito Gualaca, Chiriquí, Panama | city | 8.524167250000001 | -82.19418575966449 |
+| Los Ángeles, Provincia de Bío-Bío, Biobio Region, Chile | city | -37.4707455 | -72.351686 |
+
+---++ Syntax
+
+=%<nop>GEOCODE{"&lt;query>" &lt;params>}%=
+
+| *Parameter* | *Description* | *Default* |
+| "&lt;query>" | search string |  |
+| lon="...", lat="..." | geo location used for a reverse lookup | |
+| raw="on/off" | boolean switch to return the raw geocoder response | off |
+| format="..." | format string (see below) | =$display_name= |
+| header="..." | string to be prepended to the result |  |
+| footer="..." | string to be appended to the result |  |
+| separator="..." | string separating multiple results |  |
+| limit="..." | maximum number of records to return, 0 means all | 0 |
+| skip="..." | skip a number of records, 0 means none | 0 |
+| addresstype="..." | regular expression of types of addressess to return, undefined means all |  |
+| include="..." | regular expression that the =display_name= of a record must match |  |
+| exclude="..." | regular expression that the =display_name= must not match |  |
+
+Note that either =query= or parameters =lon= and =lat= must be specified. Using =query= will perform a normal lookup
+whereas =lon= and =lat= will do a reverse geocoder lookup returning the address closest to the given location.
+
+----++ JSON-RPC API
+
+The geocodes can be queried using JSON-RPC as well. Basically, the parameters are the same as to the =%GEOCODE= macro
+except the parameters =format=, =header=, =footer=, =seprator= and =raw=. The result is the geocode response as is in JSON format.
+
+Endpoint: =%SCRIPTURLPATH{"jsonrpc"}%/GeoCoderPlugin/geoCode?query= =...[&amp;&lt;params>]=
+
+---++ Installation Instructions
+%$INSTALL_INSTRUCTIONS%
+
+---++ Dependencies
+%$DEPENDENCIES%
+
+---++ Change History
+
+%TABLE{columnwidths="7em" tablewidth="100%"}%
+|  24 Mar 2026 | initial release |
+
+%META:FORM{name="PackageForm"}%
+%META:FIELD{name="Author" title="Author" value="Michael Daum"}%
+%META:FIELD{name="Version" title="Version" value="%25$VERSION%25"}%
+%META:FIELD{name="Release" title="Release" value="%25$RELEASE%25"}%
+%META:FIELD{name="Description" title="Description" value="%25$SHORTDESCRIPTION%25"}%
+%META:FIELD{name="Repository" title="Repository" value="https://github.com/foswiki/%25$ROOTMODULE%25"}%
+%META:FIELD{name="Copyright" title="Copyright" value="2024-2026, Michael Daum, All Rights Reserved"}%
+%META:FIELD{name="License" title="License" value="GPL ([[http://www.gnu.org/copyleft/gpl.html][GNU General Public License]])"}%
+%META:FIELD{name="Home" title="Home" value="http://foswiki.org/Extensions/%25$ROOTMODULE%25"}%
+%META:FIELD{name="Support" title="Support" value="http://foswiki.org/Support/%25$ROOTMODULE%25"}%
+%META:FILEATTACHMENT{name="OpenStreetmapLogo.png" attachment="OpenStreetmapLogo.png" attr="" comment="" date="1721231169" size="50183" user="ProjectContributor" version="1"}%

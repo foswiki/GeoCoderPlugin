@@ -1,0 +1,7 @@
+!noci
+data/System/GeoCoderPlugin.txt 0644
+lib/Foswiki/Plugins/GeoCoderPlugin/Core.pm 0644
+lib/Foswiki/Plugins/GeoCoderPlugin/DEPENDENCIES 0644
+lib/Foswiki/Plugins/GeoCoderPlugin/MANIFEST 0644
+lib/Foswiki/Plugins/GeoCoderPlugin.pm 0644
+pub/System/GeoCoderPlugin/OpenStreetmapLogo.png 0644

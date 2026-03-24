@@ -1,0 +1,11 @@
+/GeoCoderPlugin_installer
+/GeoCoderPlugin_installer.pl
+/GeoCoderPlugin.md5
+/GeoCoderPlugin.sha1
+/GeoCoderPlugin.tgz
+/GeoCoderPlugin.txt
+/GeoCoderPlugin.zip
+
+pub/**/.store
+pub/**/igp_*
+data/**/.store
